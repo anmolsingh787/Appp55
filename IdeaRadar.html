@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>IdeaRadar — Billion Dollar Problem Finder</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f0; color: #1a1a1a; font-size: 15px; }
+  a { color: #185FA5; }
+
+  /* Header */
+  .header { background: #fff; border-bottom: 1px solid #e8e8e0; padding: 14px 16px; display: flex; align-items: center; gap: 10px; position: sticky; top: 0; z-index: 100; }
+  .logo { width: 34px; height: 34px; background: #1a1a1a; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .logo span { color: #fff; font-size: 17px; font-weight: 700; }
+  .header-text h1 { font-size: 15px; font-weight: 600; }
+  .header-text p { font-size: 11px; color: #888; margin-top: 1px; }
+  .status-badge { margin-left: auto; background: #EAF3DE; color: #3B6D11; font-size: 11px; padding: 3px 8px; border-radius: 20px; flex-shrink: 0; }
+
+  /* Main content */
+  .main { padding: 12px; max-width: 600px; margin: 0 auto; }
+
+  /* Search */
+  .search-section { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 12px; border: 1px solid #e8e8e0; }
+  .search-section textarea { width: 100%; border: 1px solid #ddd; border-radius: 8px; padding: 10px 12px; font-size: 14px; font-family: inherit; resize: none; outline: none; min-height: 60px; color: #1a1a1a; background: #fafafa; }
+  .search-section textarea:focus { border-color: #1a1a1a; background: #fff; }
+  .search-row { display: flex; gap: 8px; margin-top: 10px; }
+  .search-row select { flex: 1; padding: 9px 10px; font-size: 13px; border: 1px solid #ddd; border-radius: 8px; background: #fff; color: #1a1a1a; }
+  .btn { padding: 9px 16px; font-size: 13px; font-weight: 600; border-radius: 8px; border: none; cursor: pointer; }
+  .btn-primary { background: #1a1a1a; color: #fff; flex-shrink: 0; }
+  .btn-outline { background: #fff; color: #1a1a1a; border: 1px solid #ddd; }
+
+  /* API chips */
+  .api-section { background: #fff; border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; border: 1px solid #e8e8e0; }
+  .section-label { font-size: 12px; font-weight: 600; color: #888; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; }
+  .api-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip { display: flex; align-items: center; gap: 6px; padding: 6px 11px; border: 1px solid #e0e0d8; border-radius: 20px; font-size: 12px; cursor: pointer; background: #fff; color: #444; user-select: none; }
+  .chip.active { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
+  .chip-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 0; background: #fff; border-radius: 12px; padding: 4px; margin-bottom: 12px; border: 1px solid #e8e8e0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .tab { padding: 8px 13px; font-size: 12px; font-weight: 500; border-radius: 8px; cursor: pointer; white-space: nowrap; color: #666; flex-shrink: 0; }
+  .tab.active { background: #1a1a1a; color: #fff; }
+
+  /* Cards */
+  .card { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 12px; border: 1px solid #e8e8e0; }
+
+  /* Metrics */
+  .metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .metric-card { background: #fff; border-radius: 12px; padding: 12px 14px; border: 1px solid #e8e8e0; }
+  .metric-lbl { font-size: 11px; color: #888; margin-bottom: 3px; }
+  .metric-val { font-size: 22px; font-weight: 600; color: #1a1a1a; }
+
+  /* Results */
+  .result-item { padding: 12px 0; border-bottom: 1px solid #f0f0e8; }
+  .result-item:last-child { border-bottom: none; }
+  .result-source { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 20px; margin-bottom: 6px; font-weight: 600; }
+  .src-reddit { background: #FFF0E8; color: #C03A00; }
+  .src-github { background: #f0f0f0; color: #1a1a1a; }
+  .src-news { background: #E6F1FB; color: #185FA5; }
+  .src-duck { background: #FAEEDA; color: #854F0B; }
+  .src-gov { background: #E6F1FB; color: #185FA5; }
+  .result-title { font-size: 14px; font-weight: 600; color: #1a1a1a; margin-bottom: 5px; line-height: 1.4; }
+  .result-desc { font-size: 13px; color: #555; line-height: 1.6; }
+  .result-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; align-items: center; }
+  .pain-row { display: flex; align-items: center; gap: 6px; }
+  .pain-track { width: 70px; height: 5px; background: #eee; border-radius: 3px; overflow: hidden; }
+  .pain-fill { height: 100%; border-radius: 3px; background: #1a1a1a; }
+  .tag { font-size: 11px; background: #f0f4ff; color: #185FA5; padding: 2px 7px; border-radius: 20px; }
+
+  /* Trend rows */
+  .trend-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid #f0f0e8; }
+  .trend-row:last-child { border-bottom: none; }
+  .trend-num { width: 18px; font-size: 11px; color: #aaa; flex-shrink: 0; }
+  .trend-name { width: 100px; font-size: 13px; flex-shrink: 0; }
+  .trend-bar-bg { flex: 1; height: 6px; background: #eee; border-radius: 3px; overflow: hidden; }
+  .trend-bar-fill { height: 100%; border-radius: 3px; background: #1a1a1a; }
+  .trend-pct { font-size: 12px; color: #888; width: 32px; text-align: right; flex-shrink: 0; }
+
+  /* Elon box */
+  .elon-quote { border-left: 3px solid #1a1a1a; padding-left: 12px; font-size: 13px; color: #555; line-height: 1.7; font-style: italic; margin: 10px 0 14px; }
+  .thinking-box { background: #f8f8f4; border-radius: 10px; padding: 12px; font-size: 13px; color: #444; line-height: 1.7; margin-bottom: 12px; }
+  .thinking-box strong { color: #1a1a1a; }
+
+  /* Keys */
+  .key-row { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; }
+  .key-lbl { font-size: 12px; color: #666; width: 100px; flex-shrink: 0; }
+  .key-row input { flex: 1; padding: 8px 10px; font-size: 12px; border: 1px solid #ddd; border-radius: 8px; background: #fafafa; color: #1a1a1a; font-family: monospace; }
+  .links-list div { padding: 7px 0; font-size: 13px; border-bottom: 1px solid #f0f0e8; }
+  .links-list div:last-child { border-bottom: none; }
+
+  /* Badges */
+  .badge { display: inline-block; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+  .b-green { background: #EAF3DE; color: #3B6D11; }
+  .b-amber { background: #FAEEDA; color: #854F0B; }
+  .b-red { background: #FCEBEB; color: #A32D2D; }
+  .b-blue { background: #E6F1FB; color: #185FA5; }
+
+  /* Loading */
+  .loading { display: flex; justify-content: center; align-items: center; gap: 6px; padding: 28px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #aaa; animation: blink 0.9s infinite; }
+  .dot:nth-child(2) { animation-delay: 0.15s; }
+  .dot:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes blink { 0%,80%,100%{opacity:0.3;transform:scale(0.7)} 40%{opacity:1;transform:scale(1)} }
+
+  /* Charts */
+  .chart-wrap { position: relative; width: 100%; }
+  .hidden { display: none; }
+
+  /* Empty state */
+  .empty { text-align: center; padding: 28px 16px; color: #aaa; }
+  .empty-icon { font-size: 36px; margin-bottom: 10px; }
+  .empty p { font-size: 13px; line-height: 1.7; }
+
+  /* Scrollbar hide for tabs */
+  .tabs::-webkit-scrollbar { display: none; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo"><span>X</span></div>
+  <div class="header-text">
+    <h1>IdeaRadar</h1>
+    <p>Billion Dollar Problem Finder</p>
+  </div>
+  <span class="status-badge">Demo mode</span>
+</div>
+
+<div class="main">
+
+  <!-- Search -->
+  <div class="search-section">
+    <textarea id="searchInput" placeholder="Koi bhi problem type karo...&#10;(e.g. drone India, water scarcity, EV charging)" rows="2"></textarea>
+    <div class="search-row">
+      <select id="depthSelect">
+        <option value="quick">Quick scan</option>
+        <option value="deep" selected>Deep research</option>
+        <option value="elon">Elon mode 🔥</option>
+      </select>
+      <button class="btn btn-primary" onclick="runResearch()">Research →</button>
+    </div>
+  </div>
+
+  <!-- API Chips -->
+  <div class="api-section">
+    <div class="section-label">API Sources</div>
+    <div class="api-chips" id="apiChips">
+      <div class="chip active" data-api="reddit" onclick="toggleChip(this)"><span class="chip-dot" style="background:#FF4500"></span>Reddit</div>
+      <div class="chip active" data-api="news" onclick="toggleChip(this)"><span class="chip-dot" style="background:#185FA5"></span>NewsAPI</div>
+      <div class="chip active" data-api="github" onclick="toggleChip(this)"><span class="chip-dot" style="background:#1a1a1a"></span>GitHub</div>
+      <div class="chip active" data-api="duckduckgo" onclick="toggleChip(this)"><span class="chip-dot" style="background:#DE5833"></span>DuckDuckGo</div>
+      <div class="chip" data-api="grok" onclick="toggleChip(this)"><span class="chip-dot" style="background:#000"></span>Grok/xAI</div>
+      <div class="chip" data-api="huggingface" onclick="toggleChip(this)"><span class="chip-dot" style="background:#FF9D00"></span>HuggingFace</div>
+      <div class="chip" data-api="trends" onclick="toggleChip(this)"><span class="chip-dot" style="background:#4285F4"></span>Google Trends</div>
+      <div class="chip" data-api="stackexchange" onclick="toggleChip(this)"><span class="chip-dot" style="background:#F48024"></span>Stack Exchange</div>
+      <div class="chip" data-api="datagov" onclick="toggleChip(this)"><span class="chip-dot" style="background:#1466B8"></span>data.gov.in</div>
+      <div class="chip" data-api="worldbank" onclick="toggleChip(this)"><span class="chip-dot" style="background:#009FDA"></span>World Bank</div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs" id="mainTabs">
+    <div class="tab active" onclick="switchTab('problems',this)">Problems</div>
+    <div class="tab" onclick="switchTab('trends',this)">Trends</div>
+    <div class="tab" onclick="switchTab('graphs',this)">Graphs</div>
+    <div class="tab" onclick="switchTab('elon',this)">Elon Mode</div>
+    <div class="tab" onclick="switchTab('keys',this)">API Keys</div>
+  </div>
+
+  <!-- Tab: Problems -->
+  <div id="tab-problems">
+    <div class="card" id="resultsCard">
+      <div class="empty">
+        <div class="empty-icon">🔍</div>
+        <p>Upar koi problem search karo<br>Reddit, News, GitHub, DuckDuckGo<br>sab ek saath scan hoga</p>
+        <p style="margin-top:8px;font-size:12px;">Try: "drone India" • "water scarcity" • "EV charging"</p>
+      </div>
+    </div>
+    <div id="metricsGrid" class="metrics-grid hidden">
+      <div class="metric-card"><div class="metric-lbl">Problems found</div><div class="metric-val" id="m1">0</div></div>
+      <div class="metric-card"><div class="metric-lbl">Avg pain score</div><div class="metric-val" id="m2">0</div></div>
+      <div class="metric-card"><div class="metric-lbl">Market size est.</div><div class="metric-val" id="m3">—</div></div>
+      <div class="metric-card"><div class="metric-lbl">Sources scanned</div><div class="metric-val" id="m4">0</div></div>
+    </div>
+  </div>
+
+  <!-- Tab: Trends -->
+  <div id="tab-trends" class="hidden">
+    <div class="card">
+      <div class="section-label">Trending problem categories</div>
+      <div id="trendList"></div>
+    </div>
+  </div>
+
+  <!-- Tab: Graphs -->
+  <div id="tab-graphs" class="hidden">
+    <div class="card">
+      <div class="section-label" style="margin-bottom:10px;">Pain score by source</div>
+      <div class="chart-wrap" style="height:220px;"><canvas id="barChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="section-label" style="margin-bottom:10px;">Problem category distribution</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;" id="pieLegend"></div>
+      <div class="chart-wrap" style="height:200px;"><canvas id="pieChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="section-label" style="margin-bottom:10px;">Problem volume — last 12 months</div>
+      <div class="chart-wrap" style="height:180px;"><canvas id="lineChart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Tab: Elon Mode -->
+  <div id="tab-elon" class="hidden">
+    <div class="card" id="elonCard">
+      <div class="empty">
+        <div class="empty-icon">🚀</div>
+        <p>Pehle koi problem search karo<br>phir Elon Mode tab click karo</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab: API Keys -->
+  <div id="tab-keys" class="hidden">
+    <div class="card">
+      <div class="section-label">API Keys configure karo</div>
+      <p style="font-size:12px;color:#888;margin-bottom:12px;">Keys sirf is device pe save hoti hain. Sab free tier hain.</p>
+      <div class="key-row"><span class="key-lbl">Reddit Client ID</span><input id="k_reddit" placeholder="your_client_id" /></div>
+      <div class="key-row"><span class="key-lbl">NewsAPI key</span><input id="k_news" placeholder="your_key" /></div>
+      <div class="key-row"><span class="key-lbl">GitHub token</span><input id="k_github" placeholder="ghp_..." /></div>
+      <div class="key-row"><span class="key-lbl">Grok / xAI</span><input id="k_grok" placeholder="xai-..." /></div>
+      <div class="key-row"><span class="key-lbl">HuggingFace</span><input id="k_hf" placeholder="hf_..." /></div>
+      <div style="display:flex;gap:8px;margin-top:12px;">
+        <button class="btn btn-primary" onclick="saveKeys()" style="flex:1;">Save keys</button>
+        <button class="btn btn-outline" onclick="clearKeys()">Clear</button>
+      </div>
+      <p id="keyMsg" style="font-size:12px;color:#3B6D11;margin-top:8px;display:none;">✓ Keys saved!</p>
+    </div>
+    <div class="card">
+      <div class="section-label">Free registration links</div>
+      <div class="links-list">
+        <div>Reddit → <a href="https://www.reddit.com/prefs/apps">reddit.com/prefs/apps</a> (free)</div>
+        <div>NewsAPI → <a href="https://newsapi.org/register">newsapi.org/register</a> (100 req/day)</div>
+        <div>GitHub → <a href="https://github.com/settings/tokens">github.com/settings/tokens</a> (5000/hr)</div>
+        <div>Grok/xAI → <a href="https://console.x.ai">console.x.ai</a> ($25 free credits)</div>
+        <div>HuggingFace → <a href="https://huggingface.co/settings/tokens">huggingface.co/settings/tokens</a></div>
+        <div>DuckDuckGo → No key needed! (completely free)</div>
+        <div>Stack Exchange → <a href="https://stackapps.com/apps/oauth/register">stackapps.com</a> (free)</div>
+        <div>data.gov.in → <a href="https://data.gov.in/user/register">data.gov.in/user/register</a> (free)</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+let activeApis = ['reddit','news','github','duckduckgo'];
+let lastQuery = '';
+let barInst, pieInst, lineInst;
+
+const mockData = {
+  drone:[
+    {src:'Reddit',srcClass:'src-reddit',title:'Drone delivery last-mile problem India',desc:'r/india pe 847 upvotes — last-mile delivery drones ke liye no-fly zones, battery issues, aur regulatory clarity nahi. Koi solution nahi.',pain:90,tags:['logistics','defence','deep tech'],signals:847},
+    {src:'GitHub',srcClass:'src-github',title:'Open issue: drone path planning algorithm',desc:'Microsoft FlightSimulator repo — 312 open issues, real-world drone collision avoidance ka gap. Open source me koi solid solution nahi.',pain:75,tags:['software','AI','robotics'],signals:312},
+    {src:'News',srcClass:'src-news',title:'India bans 90% drones near airports',desc:'DGCA new rules — commercial drones ground kiye gaye 25km airports ke paas. $2B+ market stuck ho gaya.',pain:85,tags:['regulation','India','startup gap'],signals:1200},
+    {src:'DuckDuckGo',srcClass:'src-duck',title:'Drone swarm coordination — no cheap solution',desc:'Search results show koi affordable (<$500) multi-drone coordination system nahi hai agriculture ke liye.',pain:80,tags:['agri','hardware','India'],signals:0}
+  ],
+  water:[
+    {src:'Reddit',srcClass:'src-reddit',title:'r/india: Bore wells drying up in AP, Telangana',desc:'Thousands of posts about groundwater depletion. Farmers losing everything. Real-time cheap monitoring system exist nahi karta.',pain:95,tags:['climate','agriculture','India'],signals:2300},
+    {src:'data.gov.in',srcClass:'src-gov',title:'India groundwater — 80% states critical',desc:'Government data: 80% Indian states me critical groundwater depletion. Zero consumer-facing monitoring apps exist karte hain.',pain:90,tags:['govtech','water','India'],signals:0},
+    {src:'News',srcClass:'src-news',title:'Chennai water crisis 2025 — repeat of 2019',desc:'Recurring annual crisis. Municipalities ke liye koi predictive alert system exist nahi karta abhi bhi.',pain:88,tags:['climate','smart city'],signals:5400}
+  ],
+  default:[
+    {src:'Reddit',srcClass:'src-reddit',title:'Hyperlocal job matching India — solved nahi hua',desc:'r/bangalore, r/mumbai — blue collar workers ke liye job portals kaam nahi karte properly. Daily frustration posts.',pain:85,tags:['jobs','India','marketplace'],signals:1500},
+    {src:'GitHub',srcClass:'src-github',title:'No good open-source Hindi/Bhojpuri NLP',desc:'Multiple repos requesting Bhojpuri/Maithili NLP. 0 good solutions. 400M+ speakers hain. Massive gap.',pain:80,tags:['AI','NLP','India'],signals:890},
+    {src:'News',srcClass:'src-news',title:'EV charging deserts in tier-2 Indian cities',desc:'95% chargers sirf 8 cities me hain. Tier-2 cities almost zero coverage. $10B opportunity clearly visible.',pain:92,tags:['EV','infrastructure','startup'],signals:3200},
+    {src:'DuckDuckGo',srcClass:'src-duck',title:'Mental health apps — almost none in Indian languages',desc:'200+ English mental health apps hain but <5 functional Hindi/vernacular ones. Huge underserved market.',pain:88,tags:['health','India','language'],signals:0}
+  ]
+};
+
+function getResults(q) {
+  const ql = q.toLowerCase();
+  if (ql.includes('drone')) return mockData.drone;
+  if (ql.includes('water') || ql.includes('paani')) return mockData.water;
+  return mockData.default;
+}
+
+function toggleChip(el) {
+  const api = el.dataset.api;
+  el.classList.toggle('active');
+  if (el.classList.contains('active')) { if (!activeApis.includes(api)) activeApis.push(api); }
+  else { activeApis = activeApis.filter(a => a !== api); }
+}
+
+function switchTab(name, el) {
+  document.querySelectorAll('[id^="tab-"]').forEach(t => t.classList.add('hidden'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.remove('hidden');
+  el.classList.add('active');
+  if (name === 'graphs' && lastQuery) renderCharts();
+  if (name === 'trends' && lastQuery) buildTrends();
+}
+
+async function runResearch() {
+  const q = (document.getElementById('searchInput').value || '').trim() || 'India startup problems';
+  lastQuery = q;
+  const depth = document.getElementById('depthSelect').value;
+
+  document.getElementById('resultsCard').innerHTML = `<div class="loading"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><p style="text-align:center;font-size:12px;color:#aaa;padding-bottom:16px;">Scanning ${activeApis.length} APIs: "${q}"</p>`;
+  document.getElementById('metricsGrid').classList.add('hidden');
+
+  await new Promise(r => setTimeout(r, 1800));
+
+  const results = getResults(q);
+  const filtered = results.slice(0, depth === 'quick' ? 2 : results.length);
+
+  let html = '';
+  filtered.forEach(r => {
+    html += `<div class="result-item">
+      <span class="result-source ${r.srcClass}">${r.src}</span>
+      <div class="result-title">${r.title}</div>
+      <div class="result-desc">${r.desc}</div>
+      <div class="result-meta">
+        <div class="pain-row">
+          <span style="font-size:12px;color:#888;">Pain:</span>
+          <span style="font-size:13px;font-weight:600;">${Math.round(r.pain/10)}/10</span>
+          <div class="pain-track"><div class="pain-fill" style="width:${r.pain}%;"></div></div>
+        </div>
+        ${r.signals ? `<span style="font-size:11px;color:#aaa;">${r.signals.toLocaleString()} signals</span>` : ''}
+        ${r.tags.map(t => `<span class="tag">${t}</span>`).join('')}
+      </div>
+    </div>`;
+  });
+  document.getElementById('resultsCard').innerHTML = html;
+
+  const avg = Math.round(filtered.reduce((s,r) => s+r.pain,0)/filtered.length/10);
+  const mkts = ['$2.4B','$8.7B','$15B','$31B'];
+  document.getElementById('m1').textContent = filtered.length;
+  document.getElementById('m2').textContent = avg + '/10';
+  document.getElementById('m3').textContent = mkts[Math.floor(Math.random()*mkts.length)];
+  document.getElementById('m4').textContent = activeApis.length;
+  document.getElementById('metricsGrid').classList.remove('hidden');
+
+  buildElonMode(q, filtered);
+}
+
+function buildTrends() {
+  const cats = ['Deep tech','India-specific','Climate','AI/NLP','Defence','Health'];
+  const scores = [88,75,92,68,81,77];
+  let html = '';
+  cats.forEach((c,i) => {
+    html += `<div class="trend-row"><span class="trend-num">${i+1}</span><span class="trend-name">${c}</span><div class="trend-bar-bg"><div class="trend-bar-fill" style="width:${scores[i]}%"></div></div><span class="trend-pct">${scores[i]}%</span></div>`;
+  });
+  document.getElementById('trendList').innerHTML = html;
+}
+
+function buildElonMode(q, results) {
+  const top = results[0];
+  document.getElementById('elonCard').innerHTML = `
+    <div class="section-label">Elon Mode — First Principles Analysis</div>
+    <div class="elon-quote">"The question is not 'can we build this?' — it's 'what is stopping this from existing already?' That gap is the billion-dollar opportunity."</div>
+    <div class="thinking-box">
+      <strong>First Principles: "${q}"</strong><br><br>
+      <strong>Why does this problem exist?</strong><br>
+      ${top?.title || 'Core infrastructure gap'} — kyunki existing solutions Western markets ke liye bane hain. India ke unique constraints nahi dekhe — low data, vernacular languages, power cuts, regulatory fragmentation.<br><br>
+      <strong>Elon approach kya hoga?</strong><br>
+      Vertically integrate karo. Sirf app mat banao — poora stack khud banao. Hardware + software + distribution — sab apna. Har intermediary hatao.<br><br>
+      <strong>10x idea:</strong><br>
+      Ek unified mesh-network sensor + AI platform banao jo $1/month per user pe solve kare. B2B se monetize shuru karo, B2C baad me.<br><br>
+      <strong>Moat kaise banegi:</strong><br>
+      Data network effects. Vernacular me first-mover. Govt partnerships for regulatory clarity.
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:7px;">
+      <span class="badge b-red">High urgency</span>
+      <span class="badge b-amber">18-month window</span>
+      <span class="badge b-green">India-first advantage</span>
+      <span class="badge b-blue">Deep tech moat</span>
+    </div>
+  `;
+}
+
+function renderCharts() {
+  if (barInst) barInst.destroy();
+  if (pieInst) pieInst.destroy();
+  if (lineInst) lineInst.destroy();
+
+  barInst = new Chart(document.getElementById('barChart'), {
+    type:'bar',
+    data:{ labels:['Reddit','GitHub','News','DuckDuckGo','Stack Exch.'],
+      datasets:[{label:'Pain score',data:[87,74,82,79,68],backgroundColor:['#FF4500','#24292e','#185FA5','#DE5833','#F48024'],borderRadius:5}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,max:100,grid:{color:'rgba(0,0,0,0.05)'}},x:{grid:{display:false}}}}
+  });
+
+  const pieLabels=['Deep tech','Climate','AI/NLP','Defence','Health'];
+  const pieColors=['#1a1a1a','#1D9E75','#378ADD','#D85A30','#BA7517'];
+  const pieData=[28,22,18,17,15];
+
+  const legDiv = document.getElementById('pieLegend');
+  legDiv.innerHTML = pieLabels.map((l,i) => `<span style="display:flex;align-items:center;gap:5px;font-size:11px;color:#555;"><span style="width:10px;height:10px;border-radius:2px;background:${pieColors[i]};flex-shrink:0;"></span>${l} ${pieData[i]}%</span>`).join('');
+
+  pieInst = new Chart(document.getElementById('pieChart'), {
+    type:'doughnut',
+    data:{labels:pieLabels,datasets:[{data:pieData,backgroundColor:pieColors,borderWidth:2,borderColor:'#fff'}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},cutout:'58%'}
+  });
+
+  lineInst = new Chart(document.getElementById('lineChart'), {
+    type:'line',
+    data:{labels:['Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar'],
+      datasets:[{label:'Signals',data:[320,380,290,420,510,480,620,580,710,690,780,850],borderColor:'#1a1a1a',backgroundColor:'rgba(26,26,26,0.08)',fill:true,tension:0.4,pointRadius:3}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{grid:{color:'rgba(0,0,0,0.05)'}},x:{grid:{display:false},ticks:{font:{size:10}}}}}
+  });
+}
+
+function saveKeys() {
+  ['reddit','news','github','grok','hf'].forEach(k => {
+    const v = document.getElementById('k_'+k)?.value;
+    if (v) localStorage.setItem('ir_'+k, v);
+  });
+  const m = document.getElementById('keyMsg');
+  m.style.display = 'block';
+  setTimeout(() => m.style.display='none', 2500);
+}
+function clearKeys() {
+  ['reddit','news','github','grok','hf'].forEach(k => {
+    localStorage.removeItem('ir_'+k);
+    const el = document.getElementById('k_'+k);
+    if (el) el.value='';
+  });
+}
+
+// Load saved keys on startup
+window.addEventListener('DOMContentLoaded', () => {
+  ['reddit','news','github','grok','hf'].forEach(k => {
+    const v = localStorage.getItem('ir_'+k);
+    const el = document.getElementById('k_'+k);
+    if (v && el) el.value = v;
+  });
+});
+</script>
+</body>
+</html>
